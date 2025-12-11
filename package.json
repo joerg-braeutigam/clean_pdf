@@ -1,0 +1,29 @@
+{
+  "name": "clean-pdf",
+  "version": "1.0.0",
+  "description": "CLI zum Löschen oder Setzen von PDF-Metadaten (Autor, Erstellungsdatum, Creator/Producer, etc.)",
+  "bin": {
+    "clean-pdf": "bin/clean-pdf.js"
+  },
+  "scripts": {
+    "start": "node bin/clean-pdf.js --help",
+    "clean:pdf": "node bin/clean-pdf.js"
+  },
+  "keywords": [
+    "pdf",
+    "metadata",
+    "xmp",
+    "exiftool",
+    "privacy",
+    "clean"
+  ],
+  "license": "MIT",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {
+    "exiftool-vendored": "^30.3.0",
+    "yargs": "^17.7.2"
+  }
+}
