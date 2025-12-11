@@ -59,7 +59,7 @@ function parseSetArgs(pairs) {
     const key = pair.slice(0, idx).trim().toLowerCase();
     const value = pair.slice(idx + 1).trim();
     const exifKey = FIELD_MAP[key] || key; // erlaubt auch direkte Exif Keys
-    result[exifKey] = value === "" ? undefined : value;
+    result[exifKey] = value === "" ? null : value;
   }
   return result;
 }
@@ -73,39 +73,36 @@ async function writeMetadata(input, output, updates, removeAll) {
     await fs.promises.copyFile(input, output);
   }
 
-  if (removeAll) {
-    // Clear all XMP + PDF Info Felder
-    await exiftool.write(
-      target,
-      {
-        All: "", // leert alle bekannten Felder
-      },
-      ["-overwrite_original"]
-    );
+  const writePayload = {};
 
-    // Einige Reader cachen Infos in Info-Dict; zur Sicherheit erneut leeren
-    await exiftool.write(
-      target,
-      {
-        XMPToolkit: undefined,
-        Title: undefined,
-        Author: undefined,
-        Creator: undefined,
-        Producer: undefined,
-        Subject: undefined,
-        Keywords: undefined,
-        CreateDate: undefined,
-        ModifyDate: undefined,
-        DocumentID: undefined,
-        InstanceID: undefined,
-        Software: undefined,
-      },
-      ["-overwrite_original"]
-    );
+  if (removeAll) {
+    // 1. Alles löschen
+    writePayload.All = "";
+    // 2. Spezifische Felder explizit nullen (werden manchmal gecached)
+    Object.assign(writePayload, {
+      XMPToolkit: null,
+      Title: null,
+      Author: null,
+      Creator: null,
+      Producer: null,
+      Subject: null,
+      Keywords: null,
+      CreateDate: null,
+      ModifyDate: null,
+      DocumentID: null,
+      InstanceID: null,
+      Software: null,
+    });
   }
 
+  // 3. Neue Werte setzen (überschreibt ggf. Löschungen)
   if (updates && Object.keys(updates).length > 0) {
-    await exiftool.write(target, updates, ["-overwrite_original"]);
+    Object.assign(writePayload, updates);
+  }
+
+  // Nur schreiben, wenn es etwas zu tun gibt
+  if (Object.keys(writePayload).length > 0) {
+    await exiftool.write(target, writePayload, ["-overwrite_original"]);
   }
 
   return target;
